@@ -3,7 +3,10 @@
 
 import vocabData from './vocab.json';
 import promptsData from './prompts.json';
+import interviewData from './interview.json';
 import type {
+  InterviewCategory,
+  InterviewQuestion,
   SpeakingPrompt,
   SpeakMode,
   VocabCategory,
@@ -12,6 +15,25 @@ import type {
 
 export const VOCAB: VocabWord[] = vocabData as VocabWord[];
 export const PROMPTS: SpeakingPrompt[] = promptsData as SpeakingPrompt[];
+export const INTERVIEW: InterviewQuestion[] = interviewData as InterviewQuestion[];
+
+/** Display metadata for the interview categories (SPEC §10). */
+export const INTERVIEW_CATEGORIES: {
+  id: InterviewCategory;
+  label: string;
+}[] = [
+  { id: 'behavioral', label: 'Behavioral' },
+  { id: 'project-story', label: 'Project story' },
+  { id: 'sql', label: 'SQL' },
+  { id: 'python', label: 'Python' },
+  { id: 'ml', label: 'Machine learning' },
+  { id: 'data-engineering', label: 'Data engineering' },
+  { id: 'system-design', label: 'System design' },
+];
+
+export function interviewCategoryLabel(id: InterviewCategory): string {
+  return INTERVIEW_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+}
 
 /** Display metadata for the four Speak modes (SPEC §5). */
 export const SPEAK_MODES: {

@@ -42,12 +42,21 @@ export interface StreakRow extends MetaRow {
 
 export const VOCAB_STREAK_KEY = 'vocabStreak';
 
+/** Per-question self-assessment for interview prep (SPEC §10). */
+export type InterviewStatusValue = 'need-work' | 'got-it';
+export interface InterviewStatus {
+  questionId: string;
+  status: InterviewStatusValue;
+  updatedAt: string;
+}
+
 export class SpotlightDB extends Dexie {
   settings!: Table<StoredSettings, string>;
   vocabProgress!: Table<VocabProgress, string>;
   recordings!: Table<Recording, string>;
   favorites!: Table<Favorite, string>;
   meta!: Table<MetaRow, string>;
+  interviewStatus!: Table<InterviewStatus, string>;
 
   constructor() {
     super('spotlight');
@@ -62,6 +71,9 @@ export class SpotlightDB extends Dexie {
     });
     this.version(3).stores({
       meta: 'id',
+    });
+    this.version(4).stores({
+      interviewStatus: 'questionId, status',
     });
   }
 }
@@ -125,4 +137,20 @@ export async function recordPracticeDay(today: string): Promise<StreakRow> {
   };
   await db.meta.put(updated);
   return updated;
+}
+
+/** Set or clear (pass null) the self-assessment for an interview question. */
+export async function setInterviewStatus(
+  questionId: string,
+  status: InterviewStatusValue | null,
+): Promise<void> {
+  if (status === null) {
+    await db.interviewStatus.delete(questionId);
+  } else {
+    await db.interviewStatus.put({
+      questionId,
+      status,
+      updatedAt: new Date().toISOString(),
+    });
+  }
 }
