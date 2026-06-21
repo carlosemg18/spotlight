@@ -20,10 +20,17 @@ export const DEFAULT_SETTINGS: Settings = {
   aiEnabled: false,
 };
 
+/** A favorited vocab word (browse UX, SPEC §8). */
+export interface Favorite {
+  wordId: string;
+  addedAt: string; // ISO timestamp
+}
+
 export class SpotlightDB extends Dexie {
   settings!: Table<StoredSettings, string>;
   vocabProgress!: Table<VocabProgress, string>;
   recordings!: Table<Recording, string>;
+  favorites!: Table<Favorite, string>;
 
   constructor() {
     super('spotlight');
@@ -32,6 +39,9 @@ export class SpotlightDB extends Dexie {
       settings: 'id',
       vocabProgress: 'wordId, dueDate',
       recordings: 'id, date',
+    });
+    this.version(2).stores({
+      favorites: 'wordId, addedAt',
     });
   }
 }
