@@ -1,0 +1,25 @@
+[
+  { "id": "s-open-1", "theme": "Openers", "text": "Let me start with a question I couldn't answer for years." },
+  { "id": "s-open-2", "theme": "Openers", "text": "I want to tell you about the day everything I believed turned out to be wrong." },
+  { "id": "s-open-3", "theme": "Openers", "text": "There's a number on this slide, and it kept me up all night." },
+  { "id": "s-open-4", "theme": "Openers", "text": "Raise your hand if you've ever trusted a report you never actually checked." },
+  { "id": "s-open-5", "theme": "Openers", "text": "Three years ago, I made a decision that I was sure would fail." },
+
+  { "id": "s-story-1", "theme": "Storytelling", "text": "It was late, the build was failing, and I was completely out of ideas." },
+  { "id": "s-story-2", "theme": "Storytelling", "text": "Nobody noticed at first. That was the scary part." },
+  { "id": "s-story-3", "theme": "Storytelling", "text": "She looked at the dashboard, then at me, and asked the one question I hadn't prepared for." },
+  { "id": "s-story-4", "theme": "Storytelling", "text": "We had two hours, one server, and a very nervous client on the phone." },
+  { "id": "s-story-5", "theme": "Storytelling", "text": "And then, right when we'd given up, the numbers finally started to move." },
+
+  { "id": "s-pers-1", "theme": "Persuasion", "text": "This isn't about working harder. It's about working on the thing that moves the needle." },
+  { "id": "s-pers-2", "theme": "Persuasion", "text": "We can keep guessing, or we can measure. I'd rather know." },
+  { "id": "s-pers-3", "theme": "Persuasion", "text": "Every day we wait, the problem gets a little more expensive." },
+  { "id": "s-pers-4", "theme": "Persuasion", "text": "You don't have to take my word for it. Look at what the data is telling us." },
+  { "id": "s-pers-5", "theme": "Persuasion", "text": "The safe choice and the right choice are not the same thing here." },
+
+  { "id": "s-calm-1", "theme": "Calm authority", "text": "Here's what we know, here's what we don't, and here's what I recommend." },
+  { "id": "s-calm-2", "theme": "Calm authority", "text": "Let's slow down for a second and get the first step exactly right." },
+  { "id": "s-calm-3", "theme": "Calm authority", "text": "I've seen this pattern before, and I know how it ends. We have time to fix it." },
+  { "id": "s-calm-4", "theme": "Calm authority", "text": "There's no need to panic. The system is doing exactly what we designed it to do." },
+  { "id": "s-calm-5", "theme": "Calm authority", "text": "I'll take responsibility for this one. Now let's talk about the path forward." }
+]

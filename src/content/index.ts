@@ -5,9 +5,11 @@ import vocabData from './vocab.json';
 import promptsData from './prompts.json';
 import interviewData from './interview.json';
 import topicsData from './topics.json';
+import shadowData from './shadow.json';
 import type {
   InterviewCategory,
   InterviewQuestion,
+  ShadowLine,
   SpeakingPrompt,
   SpeakMode,
   VocabCategory,
@@ -22,6 +24,20 @@ export const TOPICS: string[] = topicsData as string[];
 /** A rotating weekly topic suggestion, stable within a given ISO week. */
 export function weeklyTopic(weekIndex: number): string {
   return TOPICS[weekIndex % TOPICS.length];
+}
+
+export const SHADOW: ShadowLine[] = shadowData as ShadowLine[];
+
+/** Shadow line themes in display order. */
+export const SHADOW_THEMES: string[] = [
+  'Openers',
+  'Storytelling',
+  'Persuasion',
+  'Calm authority',
+];
+
+export function shadowLinesByTheme(theme: string): ShadowLine[] {
+  return SHADOW.filter((l) => l.theme === theme);
 }
 
 /** Display metadata for the interview categories (SPEC §10). */
