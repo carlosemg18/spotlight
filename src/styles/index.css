@@ -1,0 +1,166 @@
+/* Atkinson Hyperlegible — self-hosted (offline-first). 400 + 700 weights. */
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ----------------------------------------------------------------------------
+   Design tokens (SPEC §14). Colors are CSS custom properties so the in-app
+   "High contrast" toggle can override them without touching component code.
+   Default values are the standard dark, high-contrast palette.
+---------------------------------------------------------------------------- */
+:root {
+  --c-bg: #0e0e12; /* near-black, never pure black */
+  --c-surface: #1a1a22;
+  --c-surface-2: #262630;
+  --c-border: #3a3a48;
+  --c-text: #f5f5f7; /* ≈17:1 on bg → AAA */
+  --c-text-muted: #c7c7d2; /* kept ≥7:1 on bg */
+  --c-gold: #ffc247; /* spotlight accent, primary actions, focus ring */
+  --c-teal: #5ce0d2; /* success / affirmation */
+  --c-coral: #ff7a85; /* filler words / alerts */
+
+  /* Base font-size is set on <html> by the text-size control (20 / 25 / 30px).
+     A sensible default is here in case JS hasn't run yet. */
+  font-size: 20px;
+
+  color-scheme: dark;
+}
+
+/* Extra-strong contrast: muted text becomes full-strength, borders brighten,
+   the decorative spotlight glow is removed. Triggered by the in-app toggle
+   (class on <html>) OR by the OS "increase contrast" preference. */
+:root.hc {
+  --c-text-muted: #f0f0f4; /* push secondary text to ~16:1 */
+  --c-border: #6a6a80; /* brighter dividers */
+  --c-surface: #16161d;
+  --c-surface-2: #2c2c38;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --c-text-muted: #f0f0f4;
+    --c-border: #6a6a80;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Base element styles
+---------------------------------------------------------------------------- */
+@layer base {
+  * {
+    /* Generous, predictable focus handling is added below via :focus-visible. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Browsers give <fieldset> a default `min-inline-size: min-content`, which
+     stops it shrinking and causes horizontal overflow at large text scales.
+     Reset it so fieldsets behave like normal blocks. */
+  fieldset {
+    min-inline-size: 0;
+  }
+
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+    margin: 0;
+    min-height: 100dvh;
+    line-height: 1.6;
+  }
+
+  h1 {
+    @apply text-h1;
+  }
+  h2 {
+    @apply text-h2;
+  }
+  h3 {
+    @apply text-h3;
+  }
+
+  /* Visible keyboard focus: 3px solid gold ring, 2px offset, on every
+     focusable element (SPEC §2). */
+  :focus-visible {
+    outline: 3px solid var(--c-gold);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Don't show the ring on mouse/touch clicks, only keyboard — but the
+     outline above already does that since it's :focus-visible. */
+
+  /* Respect reduced-motion: disable all non-essential animation/transition. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Skip link — visible on focus for keyboard/screen-reader users. */
+  .skip-link {
+    @apply absolute left-2 top-2 z-50 -translate-y-24 rounded-xl bg-gold px-4 py-3 text-body font-bold text-bg transition-transform;
+  }
+  .skip-link:focus {
+    @apply translate-y-0;
+  }
+
+  /* Signature "spotlight" glow that rises behind the active prompt/card.
+     The one expressive flourish (SPEC §14). Static gradient = no motion;
+     animation is gated behind reduced-motion below. */
+  .spotlight-glow {
+    position: relative;
+  }
+  .spotlight-glow::before {
+    content: '';
+    position: absolute;
+    inset: -40% -20% auto -20%;
+    height: 70%;
+    background: radial-gradient(
+      60% 70% at 50% 0%,
+      rgba(255, 194, 71, 0.18) 0%,
+      rgba(255, 194, 71, 0.06) 45%,
+      transparent 75%
+    );
+    pointer-events: none;
+    z-index: 0;
+    animation: spotlight-rise 6s ease-in-out infinite alternate;
+  }
+  .spotlight-glow > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spotlight-glow::before {
+      animation: none;
+    }
+  }
+  /* High-contrast mode removes the decorative glow entirely. */
+  :root.hc .spotlight-glow::before {
+    display: none;
+  }
+}
+
+@keyframes spotlight-rise {
+  from {
+    opacity: 0.7;
+    transform: translateY(6px) scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.03);
+  }
+}

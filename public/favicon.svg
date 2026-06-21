@@ -1,0 +1,24 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spotlight">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFC247" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#FFC247" stop-opacity="0.12" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFC247" stop-opacity="1" />
+      <stop offset="100%" stop-color="#FFC247" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="#0E0E12" />
+
+  <!-- spotlight beam cone -->
+  <path d="M256 120 L392 392 L120 392 Z" fill="url(#beam)" />
+  <!-- soft glow at the light source -->
+  <circle cx="256" cy="120" r="86" fill="url(#glow)" />
+  <!-- the light source -->
+  <circle cx="256" cy="120" r="34" fill="#FFC247" />
+
+  <!-- the subject in the spotlight: a bold star -->
+  <path fill="#0E0E12" d="M256 250 l24 49 54 8 -39 38 9 54 -48 -25 -48 25 9 -54 -39 -38 54 -8 z" />
+</svg>
