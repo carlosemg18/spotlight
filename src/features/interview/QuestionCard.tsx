@@ -94,7 +94,7 @@ export function QuestionCard({ q, status, onSetStatus }: QuestionCardProps) {
             <p className="mb-3 mt-1 text-caption text-text-muted">
               Aim for the structure above. Speak it — typing is a backup.
             </p>
-            <AnswerPad />
+            <AnswerPad coachPrompt={q.question} />
           </div>
         ) : (
           <Button onClick={() => setPracticing(true)} block>

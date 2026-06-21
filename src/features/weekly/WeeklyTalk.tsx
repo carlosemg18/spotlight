@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSettings } from '../../app/SettingsContext';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { TTSButton } from '../../components/TTSButton';
+import { CoachingPanel } from '../coach/CoachingPanel';
 import { TOPICS, weeklyTopic } from '../../content';
 import { saveRecording } from '../../lib/db';
 import { todayISO } from '../../lib/date';
@@ -32,6 +34,7 @@ function countFillers(text: string): number {
 }
 
 export function WeeklyTalk({ onExit }: { onExit: () => void }) {
+  const { settings } = useSettings();
   const recorder = useRecorder();
   const sr = useSpeechRecognition();
 
@@ -282,6 +285,10 @@ export function WeeklyTalk({ onExit }: { onExit: () => void }) {
           </span>
         </p>
       </Card>
+
+      {settings.aiEnabled && (
+        <CoachingPanel prompt={topic} getTranscript={() => transcript} />
+      )}
 
       <Card>
         <h3 className="text-h3 text-text">Self-review</h3>

@@ -1,13 +1,21 @@
 import { Button } from '../../components/Button';
+import { useSettings } from '../../app/SettingsContext';
+import { CoachingPanel } from '../coach/CoachingPanel';
 import { useSpeechRecognition } from './useSpeechRecognition';
+
+interface AnswerPadProps {
+  /** When set and AI is enabled, shows an "AI coaching" button for this prompt. */
+  coachPrompt?: string;
+}
 
 /**
  * Speak-or-type answer area. Uses live speech recognition where available and
  * always offers a textarea fallback (SPEC §5 — degrade gracefully to typing).
  * The transcript is editable, so the user can fix a misheard word.
  */
-export function AnswerPad() {
+export function AnswerPad({ coachPrompt }: AnswerPadProps) {
   const sr = useSpeechRecognition();
+  const { settings } = useSettings();
   const words = sr.finalText.trim()
     ? sr.finalText.trim().split(/\s+/).length
     : 0;
@@ -68,6 +76,13 @@ export function AnswerPad() {
       <p className="text-caption text-text-muted">
         {words} word{words === 1 ? '' : 's'}
       </p>
+
+      {coachPrompt && settings.aiEnabled && (
+        <CoachingPanel
+          prompt={coachPrompt}
+          getTranscript={() => sr.finalText}
+        />
+      )}
     </div>
   );
 }

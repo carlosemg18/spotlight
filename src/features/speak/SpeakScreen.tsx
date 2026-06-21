@@ -2,24 +2,51 @@ import { useMemo, useState } from 'react';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { TTSButton } from '../../components/TTSButton';
+import { useSettings } from '../../app/SettingsContext';
 import { promptsForMode, SPEAK_MODES } from '../../content';
-import type { SpeakMode } from '../../content/types';
+import type { SpeakingPrompt, SpeakMode } from '../../content/types';
+import { getDynamicPrompt } from '../../lib/ai';
 import { AnswerPad } from './AnswerPad';
 import { ModelAnswer } from './ModelAnswer';
 import { WeeklyTalk } from '../weekly/WeeklyTalk';
 
 export function SpeakScreen() {
+  const { settings } = useSettings();
   const [view, setView] = useState<'rep' | 'weekly'>('rep');
   const [mode, setMode] = useState<SpeakMode>('impromptu');
   const [index, setIndex] = useState(0);
+  const [aiPrompt, setAiPrompt] = useState<SpeakingPrompt | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(false);
 
   const prompts = useMemo(() => promptsForMode(mode), [mode]);
-  const prompt = prompts[index % Math.max(prompts.length, 1)];
+  const prompt = aiPrompt ?? prompts[index % Math.max(prompts.length, 1)];
   const modeMeta = SPEAK_MODES.find((m) => m.id === mode)!;
 
   const changeMode = (m: SpeakMode) => {
     setMode(m);
     setIndex(0);
+    setAiPrompt(null);
+    setAiError(false);
+  };
+
+  const fetchAiPrompt = async () => {
+    setAiLoading(true);
+    setAiError(false);
+    try {
+      const d = await getDynamicPrompt(mode);
+      setAiPrompt({
+        id: `ai-${mode}`,
+        mode,
+        prompt: d.prompt,
+        modelAnswer: d.modelAnswer,
+        techniques: d.techniques,
+      });
+    } catch {
+      setAiError(true);
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   // All hooks are above; safe to branch.
@@ -88,6 +115,7 @@ export function SpeakScreen() {
           <Card spotlight>
             <p className="text-caption uppercase tracking-wide text-text-muted">
               {modeMeta.label}
+              {aiPrompt && <span className="text-gold"> · AI-generated</span>}
             </p>
             <p className="mt-2 text-lg text-text">{prompt.prompt}</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -100,12 +128,26 @@ export function SpeakScreen() {
               {prompts.length > 1 && (
                 <Button
                   variant="ghost"
-                  onClick={() => setIndex((i) => i + 1)}
+                  onClick={() => {
+                    setAiPrompt(null);
+                    setAiError(false);
+                    setIndex((i) => i + 1);
+                  }}
                 >
                   Try another prompt
                 </Button>
               )}
+              {settings.aiEnabled && (
+                <Button variant="ghost" onClick={fetchAiPrompt} disabled={aiLoading}>
+                  {aiLoading ? 'Generating…' : '✨ AI prompt'}
+                </Button>
+              )}
             </div>
+            {aiError && (
+              <p role="alert" className="mt-2 text-caption text-coral">
+                Couldn't generate an AI prompt. The seed prompts still work.
+              </p>
+            )}
           </Card>
 
           {/* Answer (mic + type) — reset per prompt */}
@@ -115,7 +157,7 @@ export function SpeakScreen() {
               Aim for about 60 seconds. Speak it out loud — typing is just a
               backup.
             </p>
-            <AnswerPad />
+            <AnswerPad coachPrompt={prompt.prompt} />
           </Card>
 
           {/* Model answer reveal — reset per prompt */}
