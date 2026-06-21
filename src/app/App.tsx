@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BottomNav } from './BottomNav';
+import { ErrorBoundary } from './ErrorBoundary';
 import { Header } from './Header';
 import { navItem, type ViewId } from './nav';
 import { useSettings } from './SettingsContext';
@@ -68,7 +69,8 @@ export function App() {
         className="flex-1 px-4 py-5 outline-none"
       >
         {ready ? (
-          renderView(current)
+          // Key by view so navigating away clears a screen-level error.
+          <ErrorBoundary key={current}>{renderView(current)}</ErrorBoundary>
         ) : (
           <p className="text-body text-text-muted" aria-live="polite">
             Loading…

@@ -1,13 +1,19 @@
 import { useMemo, useState } from 'react';
 import { VOCAB, VOCAB_CATEGORIES } from '../../content';
 import type { VocabCategory } from '../../content/types';
+import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
 import { VocabCard } from './VocabCard';
 import { useFavorites } from './useFavorites';
+import { useVocabStats } from './useVocabStats';
+import { PracticeSession } from './practice/PracticeSession';
 
 type Filter = VocabCategory | 'all' | 'favorites';
 
 export function VocabScreen() {
   const { favoriteIds, count, toggle } = useFavorites();
+  const stats = useVocabStats();
+  const [mode, setMode] = useState<'browse' | 'practice'>('browse');
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -36,6 +42,11 @@ export function VocabScreen() {
     { id: 'favorites', label: `★ Favorites${count ? ` (${count})` : ''}` },
   ];
 
+  // Hooks are all above this point; safe to branch now.
+  if (mode === 'practice') {
+    return <PracticeSession onExit={() => setMode('browse')} />;
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -44,6 +55,37 @@ export function VocabScreen() {
           Browse words and hear how to say them. Tap a speaker to listen.
         </p>
       </div>
+
+      {/* Daily practice dashboard */}
+      <Card spotlight>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-h3 text-text">Daily practice</h3>
+          <span className="inline-flex items-center gap-1 rounded-full border-2 border-gold px-3 py-1 text-caption font-bold text-gold">
+            🔥 {stats.streak}-day streak
+          </span>
+        </div>
+        <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-xl border-2 border-border bg-surface-2 p-2">
+            <dt className="text-caption text-text-muted">Due</dt>
+            <dd className="text-h3 text-text">{stats.dueCount}</dd>
+          </div>
+          <div className="rounded-xl border-2 border-border bg-surface-2 p-2">
+            <dt className="text-caption text-text-muted">New</dt>
+            <dd className="text-h3 text-text">{stats.newCount}</dd>
+          </div>
+          <div className="rounded-xl border-2 border-border bg-surface-2 p-2">
+            <dt className="text-caption text-text-muted">Mastered</dt>
+            <dd className="text-h3 text-teal">{stats.masteredCount}</dd>
+          </div>
+        </dl>
+        <div className="mt-4">
+          <Button onClick={() => setMode('practice')} block>
+            {stats.available > 0
+              ? `Start practice (${Math.min(stats.available, 12)} words)`
+              : 'Review again'}
+          </Button>
+        </div>
+      </Card>
 
       {/* Search */}
       <div>

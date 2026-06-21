@@ -5,6 +5,7 @@
 
 import Dexie, { type Table } from 'dexie';
 import type { Recording, Settings, VocabProgress } from '../content/types';
+import { addDays } from './date';
 
 /** Settings is a single row; Dexie needs a primary key, so we pin one id. */
 export const SETTINGS_KEY = 'app';
@@ -26,11 +27,27 @@ export interface Favorite {
   addedAt: string; // ISO timestamp
 }
 
+/** Small key-value rows for app stats (streaks, etc.). */
+export interface MetaRow {
+  id: string;
+  [key: string]: unknown;
+}
+
+export interface StreakRow extends MetaRow {
+  id: string;
+  current: number;
+  longest: number;
+  lastDate: string; // YYYY-MM-DD
+}
+
+export const VOCAB_STREAK_KEY = 'vocabStreak';
+
 export class SpotlightDB extends Dexie {
   settings!: Table<StoredSettings, string>;
   vocabProgress!: Table<VocabProgress, string>;
   recordings!: Table<Recording, string>;
   favorites!: Table<Favorite, string>;
+  meta!: Table<MetaRow, string>;
 
   constructor() {
     super('spotlight');
@@ -42,6 +59,9 @@ export class SpotlightDB extends Dexie {
     });
     this.version(2).stores({
       favorites: 'wordId, addedAt',
+    });
+    this.version(3).stores({
+      meta: 'id',
     });
   }
 }
@@ -72,4 +92,37 @@ export async function saveSettings(settings: Settings): Promise<void> {
   } catch (err) {
     console.warn('[db] Could not save settings.', err);
   }
+}
+
+/** Save a word's review progress (SM-2 result). */
+export async function saveProgress(progress: VocabProgress): Promise<void> {
+  await db.vocabProgress.put(progress);
+}
+
+/**
+ * Record that the user practiced today and return the updated streak. Counts a
+ * day once; advances the streak if yesterday was practiced, resets otherwise.
+ */
+export async function recordPracticeDay(today: string): Promise<StreakRow> {
+  const row = (await db.meta.get(VOCAB_STREAK_KEY)) as StreakRow | undefined;
+  if (!row) {
+    const fresh: StreakRow = {
+      id: VOCAB_STREAK_KEY,
+      current: 1,
+      longest: 1,
+      lastDate: today,
+    };
+    await db.meta.put(fresh);
+    return fresh;
+  }
+  if (row.lastDate === today) return row; // already counted
+  const current = row.lastDate === addDays(today, -1) ? row.current + 1 : 1;
+  const updated: StreakRow = {
+    id: VOCAB_STREAK_KEY,
+    current,
+    longest: Math.max(row.longest, current),
+    lastDate: today,
+  };
+  await db.meta.put(updated);
+  return updated;
 }
