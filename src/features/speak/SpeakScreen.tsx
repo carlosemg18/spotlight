@@ -1,17 +1,106 @@
-import { SectionScreen } from '../../components/SectionScreen';
-import { navItem } from '../../app/nav';
+import { useMemo, useState } from 'react';
+import { Button } from '../../components/Button';
+import { Card } from '../../components/Card';
+import { TTSButton } from '../../components/TTSButton';
+import { promptsForMode, SPEAK_MODES } from '../../content';
+import type { SpeakMode } from '../../content/types';
+import { AnswerPad } from './AnswerPad';
+import { ModelAnswer } from './ModelAnswer';
 
 export function SpeakScreen() {
+  const [mode, setMode] = useState<SpeakMode>('impromptu');
+  const [index, setIndex] = useState(0);
+
+  const prompts = useMemo(() => promptsForMode(mode), [mode]);
+  const prompt = prompts[index % Math.max(prompts.length, 1)];
+  const modeMeta = SPEAK_MODES.find((m) => m.id === mode)!;
+
+  const changeMode = (m: SpeakMode) => {
+    setMode(m);
+    setIndex(0);
+  };
+
   return (
-    <SectionScreen
-      item={navItem('speak')}
-      milestone="Arrives in Milestone 4"
-      upcoming={[
-        'Four daily modes: Impromptu, Pitch an idea, Inspire, and Vocab upgrade.',
-        'A "Show model answer" reveal, annotated with the technique used.',
-        'Speak with a live transcript, or type — your choice.',
-        'Read both the prompt and the model answer aloud.',
-      ]}
-    />
+    <div className="flex flex-col gap-5">
+      <div>
+        <h2 className="text-h2 text-text">Speak</h2>
+        <p className="mt-1 text-body text-text-muted">
+          One short rep, with a model answer to learn from.
+        </p>
+      </div>
+
+      {/* Mode selector */}
+      <div role="radiogroup" aria-label="Speaking mode" className="grid grid-cols-2 gap-3">
+        {SPEAK_MODES.map((m) => {
+          const active = m.id === mode;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => changeMode(m.id)}
+              className={`flex min-h-tap items-center gap-2 rounded-xl border-2 px-3 py-2 text-left font-bold transition-colors ${
+                active
+                  ? 'border-gold bg-gold text-bg'
+                  : 'border-border bg-surface-2 text-text'
+              }`}
+            >
+              <span aria-hidden="true" className="text-lg">
+                {m.icon}
+              </span>
+              <span className="text-body">{m.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {prompt ? (
+        <>
+          {/* Prompt card */}
+          <Card spotlight>
+            <p className="text-caption uppercase tracking-wide text-text-muted">
+              {modeMeta.label}
+            </p>
+            <p className="mt-2 text-lg text-text">{prompt.prompt}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <TTSButton
+                text={prompt.prompt}
+                label="Read prompt"
+                describe="the prompt"
+                variant="secondary"
+              />
+              {prompts.length > 1 && (
+                <Button
+                  variant="ghost"
+                  onClick={() => setIndex((i) => i + 1)}
+                >
+                  Try another prompt
+                </Button>
+              )}
+            </div>
+          </Card>
+
+          {/* Answer (mic + type) — reset per prompt */}
+          <Card key={prompt.id}>
+            <h3 className="text-h3 text-text">Your turn</h3>
+            <p className="mt-1 mb-3 text-caption text-text-muted">
+              Aim for about 60 seconds. Speak it out loud — typing is just a
+              backup.
+            </p>
+            <AnswerPad />
+          </Card>
+
+          {/* Model answer reveal — reset per prompt */}
+          <div key={`model-${prompt.id}`}>
+            <ModelAnswer prompt={prompt} />
+          </div>
+        </>
+      ) : (
+        <p className="text-body text-text-muted">
+          No prompts for this mode yet.
+        </p>
+      )}
+    </div>
   );
 }
