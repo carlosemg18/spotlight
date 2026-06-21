@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { TTSButton } from '../../components/TTSButton';
@@ -6,12 +7,16 @@ import { useSettings } from '../../app/SettingsContext';
 import { promptsForMode, SPEAK_MODES } from '../../content';
 import type { SpeakingPrompt, SpeakMode } from '../../content/types';
 import { getDynamicPrompt } from '../../lib/ai';
+import { db } from '../../lib/db';
+import { addDays, todayISO } from '../../lib/date';
 import { AnswerPad } from './AnswerPad';
 import { ModelAnswer } from './ModelAnswer';
 import { WeeklyTalk } from '../weekly/WeeklyTalk';
 
 export function SpeakScreen() {
   const { settings } = useSettings();
+  const recordings = useLiveQuery(() => db.recordings.toArray(), [], []);
+  const talkedThisWeek = recordings.some((r) => r.date >= addDays(todayISO(), -6));
   const [view, setView] = useState<'rep' | 'weekly'>('rep');
   const [mode, setMode] = useState<SpeakMode>('impromptu');
   const [index, setIndex] = useState(0);
@@ -70,15 +75,24 @@ export function SpeakScreen() {
             🎙️
           </span>
           <div className="flex-1">
-            <h3 className="text-h3 text-text">Weekly 2-minute talk</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-h3 text-text">Weekly 2-minute talk</h3>
+              {talkedThisWeek && (
+                <span className="rounded-full border-2 border-teal px-3 py-1 text-caption font-bold text-teal">
+                  ✓ Done this week
+                </span>
+              )}
+            </div>
             <p className="mt-1 text-body text-text-muted">
-              Record a real 2-minute talk and listen back. Saved under Progress.
+              {talkedThisWeek
+                ? 'Nice — you recorded this week. Do another any time, or replay past talks under Progress.'
+                : 'Record a real 2-minute talk and listen back. Saved under Progress.'}
             </p>
           </div>
         </div>
         <div className="mt-4">
           <Button onClick={() => setView('weekly')} block>
-            Start this week's talk
+            {talkedThisWeek ? 'Record another talk' : "Start this week's talk"}
           </Button>
         </div>
       </Card>
@@ -94,7 +108,7 @@ export function SpeakScreen() {
               role="radio"
               aria-checked={active}
               onClick={() => changeMode(m.id)}
-              className={`flex min-h-tap items-center gap-2 rounded-xl border-2 px-3 py-2 text-left font-bold transition-colors ${
+              className={`flex min-h-tap flex-col items-center justify-center gap-1 rounded-xl border-2 px-3 py-2 text-center font-bold transition-colors ${
                 active
                   ? 'border-gold bg-gold text-bg'
                   : 'border-border bg-surface-2 text-text'

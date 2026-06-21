@@ -29,8 +29,10 @@ export function ProgressScreen() {
         <p className="mt-1 text-caption text-text-muted">
           Words due to review over the next week.
         </p>
+        {/* Bar labels use stable px sizes (chart chrome) so all 7 columns fit a
+            narrow phone even at 1.5× text. */}
         <div
-          className="mt-4 flex items-end justify-between gap-2"
+          className="mt-4 flex items-end justify-between gap-1"
           style={{ height: '140px' }}
           role="img"
           aria-label={`Reviews due: ${data.next7
@@ -38,8 +40,11 @@ export function ProgressScreen() {
             .join(', ')}`}
         >
           {data.next7.map((d) => (
-            <div key={d.iso} className="flex flex-1 flex-col items-center gap-1">
-              <span aria-hidden="true" className="text-caption font-bold text-text">
+            <div
+              key={d.iso}
+              className="flex min-w-0 flex-1 flex-col items-center gap-1"
+            >
+              <span aria-hidden="true" className="text-[12px] font-bold text-text">
                 {d.count}
               </span>
               <div
@@ -50,7 +55,10 @@ export function ProgressScreen() {
                   opacity: d.count > 0 ? 1 : 0.3,
                 }}
               />
-              <span aria-hidden="true" className="text-caption text-text-muted">
+              <span
+                aria-hidden="true"
+                className="max-w-full truncate text-[11px] text-text-muted"
+              >
                 {d.label}
               </span>
             </div>
