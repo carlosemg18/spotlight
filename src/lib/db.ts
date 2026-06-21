@@ -139,6 +139,21 @@ export async function recordPracticeDay(today: string): Promise<StreakRow> {
   return updated;
 }
 
+/** Save a weekly talk recording (audio blob + transcript) to IndexedDB. */
+export async function saveRecording(rec: Recording): Promise<void> {
+  await db.recordings.put(rec);
+}
+
+/** All recordings, newest first. */
+export async function getRecordings(): Promise<Recording[]> {
+  const all = await db.recordings.toArray();
+  return all.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export async function deleteRecording(id: string): Promise<void> {
+  await db.recordings.delete(id);
+}
+
 /** Set or clear (pass null) the self-assessment for an interview question. */
 export async function setInterviewStatus(
   questionId: string,

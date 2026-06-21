@@ -6,8 +6,10 @@ import { promptsForMode, SPEAK_MODES } from '../../content';
 import type { SpeakMode } from '../../content/types';
 import { AnswerPad } from './AnswerPad';
 import { ModelAnswer } from './ModelAnswer';
+import { WeeklyTalk } from '../weekly/WeeklyTalk';
 
 export function SpeakScreen() {
+  const [view, setView] = useState<'rep' | 'weekly'>('rep');
   const [mode, setMode] = useState<SpeakMode>('impromptu');
   const [index, setIndex] = useState(0);
 
@@ -20,6 +22,11 @@ export function SpeakScreen() {
     setIndex(0);
   };
 
+  // All hooks are above; safe to branch.
+  if (view === 'weekly') {
+    return <WeeklyTalk onExit={() => setView('rep')} />;
+  }
+
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -28,6 +35,26 @@ export function SpeakScreen() {
           One short rep, with a model answer to learn from.
         </p>
       </div>
+
+      {/* Weekly performance rep */}
+      <Card spotlight>
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className="text-[1.8rem] leading-none">
+            🎙️
+          </span>
+          <div className="flex-1">
+            <h3 className="text-h3 text-text">Weekly 2-minute talk</h3>
+            <p className="mt-1 text-body text-text-muted">
+              Record a real 2-minute talk and listen back. Saved under Progress.
+            </p>
+          </div>
+        </div>
+        <div className="mt-4">
+          <Button onClick={() => setView('weekly')} block>
+            Start this week's talk
+          </Button>
+        </div>
+      </Card>
 
       {/* Mode selector */}
       <div role="radiogroup" aria-label="Speaking mode" className="grid grid-cols-2 gap-3">

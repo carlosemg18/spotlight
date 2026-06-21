@@ -4,6 +4,7 @@
 import vocabData from './vocab.json';
 import promptsData from './prompts.json';
 import interviewData from './interview.json';
+import topicsData from './topics.json';
 import type {
   InterviewCategory,
   InterviewQuestion,
@@ -16,6 +17,12 @@ import type {
 export const VOCAB: VocabWord[] = vocabData as VocabWord[];
 export const PROMPTS: SpeakingPrompt[] = promptsData as SpeakingPrompt[];
 export const INTERVIEW: InterviewQuestion[] = interviewData as InterviewQuestion[];
+export const TOPICS: string[] = topicsData as string[];
+
+/** A rotating weekly topic suggestion, stable within a given ISO week. */
+export function weeklyTopic(weekIndex: number): string {
+  return TOPICS[weekIndex % TOPICS.length];
+}
 
 /** Display metadata for the interview categories (SPEC §10). */
 export const INTERVIEW_CATEGORIES: {
